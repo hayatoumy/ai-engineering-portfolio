@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Lint and format
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Type check
+        run: |
+          if git ls-files '*.py' | grep -q .; then uv run mypy .; else echo "No Python files yet"; fi
+
+      - name: Tests (no live API calls)
+        # Exit code 5 means "no tests collected": fine while projects/ is empty.
+        run: uv run pytest || [ $? -eq 5 ]
+
+      # Week 6: add an eval-score gate here that fails the build on regressions.
