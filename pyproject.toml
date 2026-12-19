@@ -16,6 +16,7 @@ link-mode = "copy" # remote dev containers don't allow uv's default hardlinking
 dev = [
     "ipykernel>=7.4.0",
     "mypy>=2.4.1",
+    "pandas-stubs>=3.1.2.261202",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
@@ -56,3 +57,8 @@ addopts = ["--strict-markers", "-m", "not live"]
 markers = [
     "live: calls real model APIs, costs money, needs keys. Run with: pytest -m live",
 ]
+
+[[tool.mypy.overrides]]
+# Parser ported as-is from the 2019 recommender_system repo. Not typed yet.
+module = "perfume_recommender.fragrantica_parser"
+ignore_errors = true
