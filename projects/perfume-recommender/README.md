@@ -9,6 +9,113 @@ A chatbot that recommends perfumes from a plain-language prompt.
 
 ## What's here
 
-- `src/perfume_recommender/fragrantica_parser.py`: the fixed parser. It replaces
-  `building_up/fragrantica_library.py` from the old repo and turns the saved pages into
-  clean `perfumes` and `reviews` tables.
+| File | What it does |
+|---|---|
+| `fragrantica_parser.py` | Fixed parser. Turns the saved pages into clean `perfumes` and `reviews` tables. Replaces `building_up/fragrantica_library.py` from the old repo. |
+| `sentiment.py` | Scores each review from -1 (hated it) to 1 (loved it) with an LLM. Replaces VADER. |
+| `recommenders.py` | User-based and item-based recommenders, plus the function that combines them. |
+| `examples.py` | Example recommendations for a few members, like the old notebook. |
+
+All files are in `src/perfume_recommender/`. Tests are in `tests/` and make no API calls.
+
+## How to run
+
+Put `perfumes.parquet` and `reviews.parquet` in a folder outside the repo. Set `ANTHROPIC_API_KEY`.
+
+```bash
+DATA=/path/to/data/folder
+uv sync --all-packages
+
+# 1. Test on 1,000 reviews, side by side with VADER (~$0.02)
+uv run python -m perfume_recommender.sentiment test $DATA
+
+# 2. Score all reviews with the Batch API (~$5, up to 24 hours)
+uv run python -m perfume_recommender.sentiment submit $DATA
+uv run python -m perfume_recommender.sentiment status $DATA   # repeat until all "ended"
+uv run python -m perfume_recommender.sentiment collect $DATA  # saves llm_scores.parquet
+
+# 3. Recommendations (free; add --scores vader to compare)
+uv run python -m perfume_recommender.examples $DATA
+```
+
+## Log
+
+### 1. Fixed the parser
+
+- **Input:** 5,055 saved pages from 2019.
+- **Output:** 4,951 perfumes and 331,320 reviews from about 44k members.
+- **Fixes:** dedupes by Fragrantica id, keys perfumes by `perfume_id` (35 names are shared), drops placeholder dates.
+- **Left out:** 70 error pages, listed for rescraping.
+
+### 2. Swapped VADER for an LLM
+
+- **Why:** VADER reads general mood, not the reviewer's verdict. On 20k reviews, 80% that said "headache", "scrubber" or "disappointed" still scored positive.
+- **Model:** Claude Haiku 5.5, 20 reviews per request, JSON output.
+- **Prompt rules:** judge the verdict, not the words. The latest update wins. Sarcasm counts as what the reviewer means.
+
+**Test on 1,000 reviews:**
+
+| | VADER | LLM |
+|---|---|---|
+| Scored positive | 90% | 61% |
+| Scored negative | 8% | 25% |
+
+- **Correlation between the two:** 0.46.
+- **Top 5 disagreements:** the LLM was right on all 5. For example, "CK Free sucks" scored VADER +1.00 and LLM -1.00.
+
+**Full run (Batch API, half price):**
+
+- **Scored:** 331,319 of 331,320 reviews. 0 errored requests. 1 review missing.
+- **Cost:** about $5 (estimate from text length).
+- **Saved** to `llm_scores.parquet`, so scoring never runs twice.
+
+### 3. Rebuilt the recommenders
+
+Same logic as the notebook, changed to work at full size:
+
+- **Memory:** similarity is computed only for the member asked about. A full 44k x 44k table would need about 15 GB.
+- **Speed:** the rating matrix is built once, not on every call.
+- **Fewer picks:** user-based returns the top 10, not every liked perfume.
+- **Fallback:** uses only perfumes the member liked, and skips ones they already reviewed.
+
+**Real output with LLM scores:**
+
+```
+Using LLM scores. 44,119 members, 4,765 perfumes.
+
+=== Member 1020788 (119 perfumes rated) ===
+Their top 3: Egoiste, Armani Code, Jubilation for Men
+     perfume_name designer                           reason
+Green Irish Tweed    Creed liked by the most similar member
+
+=== Member 38474 (5 perfumes rated) ===
+Their top 3: Euphoria, Coco Mademoiselle, Kenzo Amour
+               perfume_name       designer                       reason
+   Euphoria Eau de Toilette   Calvin Klein          similar to Euphoria
+               Crystal Noir        Versace          similar to Euphoria
+       Chance Eau de Parfum         Chanel similar to Coco Mademoiselle
+            Hypnotic Poison Christian Dior       similar to Kenzo Amour
+   ...
+
+=== Member 476769 (2 perfumes rated) ===
+Their top 3: Sensuous, Very Estee
+No recommendations (this member liked nothing).
+```
+
+## Known issues (next fixes)
+
+- **Heavy reviewers get 1 pick.** With VADER they got about 10. The LLM is stricter, so the most similar member has fewer liked perfumes left to suggest.
+- **"Liked nothing" members get no picks.** They need a fallback, such as the top-rated perfumes overall.
+- **Confusing label.** "Their top 3" shows even when the member liked none of them.
+- **186 perfumes have no reviews.** They're not in the rating matrix, so these recommenders can't suggest them.
+
+## Next: recommend from a plain-language prompt
+
+Planned, not built yet. A customer types what they want, for example:
+
+- "a perfume for a summer evening party"
+- "something like Givenchy's Hot Couture but cheaper"
+
+The LLM matches the prompt to perfume traits in `perfumes.parquet`: accords, notes, seasons, day/night, longevity, sillage, gender, and rating. That also covers the 186 perfumes with no reviews.
+
+- **Missing data:** the data has no price column. "Cheaper" needs price data from somewhere else.
