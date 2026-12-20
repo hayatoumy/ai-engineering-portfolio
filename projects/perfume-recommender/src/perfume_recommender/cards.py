@@ -67,9 +67,9 @@ LONGEVITY_WORDS = {1: "poor", 2: "weak", 3: "moderate", 4: "long lasting", 5: "v
 SILLAGE_WORDS = {1: "soft", 2: "moderate", 3: "heavy", 4: "enormous"}
 
 SUMMARY_PROMPT = """\
-You summarise Fragrantica reviews of one perfume for a perfume recommender.
+You summarise Fragrantica reviews of one perfume.
 
-Write about 120 words of plain prose, no headings or lists, covering:
+Write at most 120 words of plain prose, no headings or lists, covering:
 - the vibe and what it smells like to people (comparisons, places, moods)
 - what people love about it
 - common complaints
@@ -77,7 +77,11 @@ Write about 120 words of plain prose, no headings or lists, covering:
 
 Report the reviewers' views, not your own. Say "some" or "many" to show how \
 common a view is. If reviews disagree, say so. Do not invent facts that are \
-not in the reviews."""
+not in the reviews.
+
+With fewer than 5 reviews, say how many there are, never write "many", and \
+keep it short. Leave out price, shops and availability. Write only the \
+summary: no notes about this task or who it is for."""
 
 
 # --------------------------------------------------------------------------
@@ -217,7 +221,7 @@ def by_perfume(reviews: pd.DataFrame) -> Iterator[tuple[int, pd.DataFrame]]:
 
 def summary_message(group: pd.DataFrame) -> str:
     first = group.iloc[0]
-    parts = [f"Perfume: {first['perfume_name']} by {first['designer']}\n"]
+    parts = [f"Perfume: {first['perfume_name']} by {first['designer']} ({len(group)} reviews)\n"]
     for text in group["review"]:
         words = str(text).split()
         clipped = " ".join(words[:MAX_WORDS_PER_REVIEW]) + (
