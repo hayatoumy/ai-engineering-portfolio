@@ -7,10 +7,13 @@ requires-python = ">=3.13"
 dependencies = [
     "anthropic>=2.23.0",
     "beautifulsoup4>=4.15.0",
+    "fastembed>=0.10.0",
     "lxml>=6.2.1",
     "numpy>=2.5.5",
+    "openai>=3.74.1",
     "pandas>=3.1.2",
     "pyarrow>=26.0.1",
+    "pydantic>=2.14.4",
     "scipy>=1.18.1",
     "vadersentiment>=3.3.2",
 ]
