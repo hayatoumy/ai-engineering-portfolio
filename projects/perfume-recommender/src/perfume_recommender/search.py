@@ -8,7 +8,7 @@ Find perfumes for a request: hard filters first, then meaning-based ranking.
 
 Embeddings are local (fastembed, no API, no cost). The model is a setting:
 
-    EMBED_MODEL    default BAAI/bge-small-en-v1.5
+    EMBED_MODEL    default ibm-granite/granite-embedding-small-english-r2
 
 All 4,951 card vectors fit in one small numpy array (about 8 MB), so search is
 a single matrix product. No vector database needed at this size.
@@ -28,7 +28,7 @@ import pandas as pd
 from pydantic import BaseModel, Field
 
 EMBEDDINGS_FILE = "card_embeddings.npz"
-DEFAULT_EMBED_MODEL = "BAAI/bge-small-en-v1.5"
+DEFAULT_EMBED_MODEL = "ibm-granite/granite-embedding-small-english-r2"
 
 # Season / day-night share needed to count as "good for" it (1.0 = the top vote).
 SHARE_CUTOFF = 0.6

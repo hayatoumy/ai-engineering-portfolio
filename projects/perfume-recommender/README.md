@@ -119,3 +119,31 @@ Planned, not built yet. A customer types what they want, for example:
 The LLM matches the prompt to perfume traits in `perfumes.parquet`: accords, notes, seasons, day/night, longevity, sillage, gender, and rating. That also covers the 186 perfumes with no reviews.
 
 - **Missing data:** the data has no price column. "Cheaper" needs price data from somewhere else.
+
+## Embedding model (concierge search)
+
+**Default:** `ibm-granite/granite-embedding-small-english-r2` (IBM). Runs locally through fastembed. Nothing is sent anywhere.
+
+**Why this one:**
+
+- **Reads long cards.** It takes up to 8,192 tokens. Some perfume cards (long description + review summary) pass 512 tokens, and 512-token models cut off the end, where the review summary sits.
+- **Small and fast.** 180 MB, 384 numbers per card, runs on a laptop CPU.
+- **English, made for search.**
+
+**Alternatives** (all work with fastembed):
+
+| Model | Maker | Size | Max text |
+|---|---|---|---|
+| **ibm-granite/granite-embedding-small-english-r2** (default) | IBM (US) | 180 MB | 8,192 tokens |
+| snowflake/snowflake-arctic-embed-s | Snowflake (US) | 130 MB | 512 tokens |
+| google/embeddinggemma-300m | Google (US) | 1.2 GB | 2,048 tokens |
+| nomic-ai/nomic-embed-text-v1.5 | Nomic (US) | 520 MB | 8,192 tokens |
+| BAAI/bge-small-en-v1.5 | BAAI (China) | 67 MB | 512 tokens |
+
+**To switch**, set `EMBED_MODEL` when building the cards:
+
+```bash
+EMBED_MODEL=snowflake/snowflake-arctic-embed-s uv run python -m perfume_recommender.cards build $DATA
+```
+
+The model name is saved with the embeddings, so the chat uses the same one automatically.
