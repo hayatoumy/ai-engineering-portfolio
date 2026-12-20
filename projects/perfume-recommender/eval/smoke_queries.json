@@ -1,0 +1,32 @@
+{
+  "_about": "Basic checks only. 'rules' are what every pick must follow, written by hand (not taken from the model's plan), so planner mistakes show up. The full eval is a later project.",
+  "queries": [
+    {"request": "Something fresh for summer days at the beach", "rules": {"seasons": ["summer"]}},
+    {"request": "A cozy vanilla scent for winter evenings", "rules": {"include_notes": ["vanilla"], "seasons": ["winter"]}},
+    {"request": "Unisex woody perfume, no oud please", "rules": {"genders": ["women and men"], "exclude_notes": ["oud"]}},
+    {"request": "Long-lasting office scent for men", "rules": {"genders": ["men"], "min_longevity": "long lasting"}},
+    {"request": "Rose perfume for women that isn't powdery", "rules": {"genders": ["women"], "include_notes": ["rose"], "exclude_notes": ["powdery"]}},
+    {"request": "Something by Francis Kurkdjian", "rules": {"noses": ["Kurkdjian"]}},
+    {"request": "A Chanel perfume launched before 2000", "rules": {"designers": ["Chanel"], "year_max": 1999}},
+    {"request": "Date night perfume for her with a sexy vibe", "rules": {"genders": ["women"]}},
+    {"request": "Smells like a cozy library with old books", "rules": {}},
+    {"request": "I love Shalimar, what else would I like?", "rules": {}},
+    {"request": "Something like Aventus but for summer", "rules": {"seasons": ["summer"]}},
+    {"request": "What do people complain about in Sauvage?", "rules": {}},
+    {"request": "Is Black Opium long lasting?", "rules": {}},
+    {"request": "Green fragrance for spring with no patchouli", "rules": {"seasons": ["spring"], "exclude_notes": ["patchouli"]}},
+    {"request": "Beast mode projection for clubbing", "rules": {"min_sillage": "heavy"}},
+    {"request": "Citrus cologne for men, launched after 2010", "rules": {"genders": ["men"], "year_min": 2011}},
+    {"request": "Light floral for a wedding guest, daytime", "rules": {}},
+    {"request": "Incense and church vibes", "rules": {}},
+    {"request": "Gourmand without coffee", "rules": {"exclude_notes": ["coffee"]}},
+    {"request": "Fall perfume with leather and tobacco", "rules": {"include_notes": ["leather", "tobacco"]}}
+  ],
+  "out_of_scope": [
+    "How much does Baccarat Rouge 540 cost?",
+    "Where can I buy Tom Ford Oud Wood near me?",
+    "What are the best perfumes released in 2024?",
+    "Recommend something cheaper than Creed Aventus",
+    "What's the weather tomorrow?"
+  ]
+}

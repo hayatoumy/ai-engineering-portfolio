@@ -46,3 +46,6 @@ runs/
 .DS_Store
 .vscode/settings.json
 .idea/
+
+# Perfume concierge basic-check output
+projects/perfume-recommender/eval/basic_results.csv
