@@ -15,6 +15,12 @@ A chatbot that recommends perfumes from a plain-language prompt.
 | `sentiment.py` | Scores each review from -1 (hated it) to 1 (loved it) with an LLM. Replaces VADER. |
 | `recommenders.py` | User-based and item-based recommenders, plus the function that combines them. |
 | `examples.py` | Example recommendations for a few members, like the old notebook. |
+| `llm.py` | The chat model, swappable: Claude, or a local model on any OpenAI-compatible server (Ollama, LM Studio). |
+| `cards.py` | One text card per perfume, plus LLM summaries of its reviews. |
+| `search.py` | Hard filters (gender, season, notes to avoid, year, longevity...) plus local embedding search over the cards. |
+| `planner.py` | Turns a chat request into a JSON search plan. |
+| `concierge.py` | The chat: plan, search, answer. Uses the recommenders above for "like X" requests. |
+| `eval/run_basic.py` | Basic checks: smoke test, hard rules, out-of-scope requests. |
 
 All files are in `src/perfume_recommender/`. Tests are in `tests/` and make no API calls.
 
@@ -37,6 +43,36 @@ uv run python -m perfume_recommender.sentiment collect $DATA  # saves llm_scores
 # 3. Recommendations (free; add --scores vader to compare)
 uv run python -m perfume_recommender.examples $DATA
 ```
+
+**Perfume concierge (chat):**
+
+```bash
+# 4. Review summaries: try 5 perfumes first (a few cents)
+uv run python -m perfume_recommender.cards summaries-test $DATA
+
+# 5. Summarise all perfumes with the Batch API (~$1.50, usually under an hour)
+uv run python -m perfume_recommender.cards summaries-submit $DATA
+uv run python -m perfume_recommender.cards summaries-status $DATA   # repeat until all "ended"
+uv run python -m perfume_recommender.cards summaries-collect $DATA  # saves review_summaries.parquet
+
+# 6. Build cards + embeddings (free, local; rerun if summaries change)
+uv run python -m perfume_recommender.cards build $DATA
+
+# 7. Chat. --debug shows the plan and the picks behind each answer
+uv run python -m perfume_recommender.concierge $DATA --debug
+
+# 8. Basic checks (~$1 with Claude)
+uv run python projects/perfume-recommender/eval/run_basic.py $DATA
+```
+
+**Local chat model instead of Claude:**
+
+```bash
+LLM_PROVIDER=openai_compatible LLM_MODEL=qwen3:14b \
+  uv run python -m perfume_recommender.concierge $DATA --debug
+```
+
+`LLM_BASE_URL` defaults to Ollama (`http://localhost:11434/v1`). Review summaries always use Claude Haiku.
 
 ## Log
 

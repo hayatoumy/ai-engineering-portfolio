@@ -9,7 +9,9 @@ Each request takes two model calls:
 
 Run it (from the repo root):
 
-    uv run python -m perfume_recommender.concierge DATA_DIR
+    uv run python -m perfume_recommender.concierge DATA_DIR --debug
+
+--debug prints the plan and the picks before each answer.
 
 Pick the chat model with LLM_PROVIDER / LLM_MODEL / LLM_BASE_URL (see llm.py).
 Needs card_embeddings.npz in DATA_DIR (run `cards build` first). Uses
